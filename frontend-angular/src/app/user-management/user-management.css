@@ -1,0 +1,95 @@
+.page-shell {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+
+.page-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.page-header h1 {
+  color: #20332d;
+  font-size: 1.45rem;
+  margin: 0;
+}
+
+.page-header p {
+  color: #5e6b66;
+  margin: 4px 0 0;
+}
+
+.editor-card,
+.table-card {
+  border-radius: 8px;
+}
+
+.editor-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, minmax(160px, 1fr));
+  padding-top: 16px;
+}
+
+.data-table {
+  width: 100%;
+}
+
+.action-cell {
+  white-space: nowrap;
+}
+
+.danger-icon {
+  color: #b42318;
+}
+
+.error-message {
+  color: #b42318;
+  font-weight: 500;
+}
+
+.loading-line {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+
+.empty-state {
+  color: #5e6b66;
+  padding: 18px;
+  text-align: center;
+}
+
+.role-pill {
+  background: #eef4f1;
+  border-radius: 999px;
+  color: #42635a;
+  display: inline-block;
+  font-weight: 700;
+  padding: 4px 10px;
+}
+
+.role-pill.admin {
+  background: #d8f0e6;
+  color: #1e3a34;
+}
+
+@media (max-width: 900px) {
+  .editor-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .editor-grid {
+    grid-template-columns: 1fr;
+  }
+}

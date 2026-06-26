@@ -1,0 +1,53 @@
+<div class="container">
+    <mat-card>
+        <mat-card-header>
+            <mat-card-title>
+                Students
+            </mat-card-title>
+        </mat-card-header>
+        <mat-divider></mat-divider>
+        <mat-card-content>
+            <table matSort mat-table [dataSource]="StudentdataSource" class="mat-elevation-z1">
+
+                <ng-container matColumnDef="id">
+                    <th mat-header-cell *matHeaderCellDef>ID</th>
+                    <td mat-cell *matCellDef="let element">{{element.id}}</td>
+                </ng-container>
+
+
+                <ng-container matColumnDef="firstName">
+                    <th mat-header-cell mat-sort-header *matHeaderCellDef>first Name</th>
+                    <td mat-cell *matCellDef="let element">{{element.firstName}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="lastName">
+                    <th mat-header-cell mat-sort-header *matHeaderCellDef>last Name</th>
+                    <td mat-cell *matCellDef="let element">{{element.lastName}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="code">
+                    <th mat-header-cell mat-sort-header *matHeaderCellDef>code</th>
+                    <td mat-cell *matCellDef="let element">{{element.code}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="programId">
+                    <th mat-header-cell mat-sort-header *matHeaderCellDef>programId</th>
+                    <td mat-cell *matCellDef="let element">{{element.programId}}</td>
+                </ng-container>
+     
+                <ng-container matColumnDef="payments">
+                    <th mat-header-cell mat-sort-header *matHeaderCellDef>Payments</th>
+                    <td mat-cell *matCellDef="let student"><button mat-raised-button color="primary"
+                            (click)="studentPayments(student)"> payments</button></td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row (click)="clickedRows.add(row)" [class.demo-row-is-clicked]="clickedRows.has(row)"
+                    *matRowDef="let row; columns: displayedColumns;"></tr>
+            </table>
+            <mat-paginator [pageSizeOptions]="[5]" showFirstLastButtons>
+            </mat-paginator>
+
+        </mat-card-content>
+    </mat-card>
+</div>

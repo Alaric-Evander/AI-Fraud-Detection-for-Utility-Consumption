@@ -1,0 +1,65 @@
+<mat-toolbar class="custom-toolbar">
+  <button mat-icon-button class="toolbar-icon" (click)="Drawer1.toggle()" matTooltip="Toggle navigation">
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <a class="toolbar-brand" routerLink="/admin/dashboard">
+    <mat-icon>shield</mat-icon>
+    <span>SRM Fraud Monitor</span>
+  </a>
+
+  <nav class="top-nav" aria-label="Primary">
+    <a mat-button routerLink="/admin/dashboard" routerLinkActive="active-link">Dashboard</a>
+    <a mat-button routerLink="/admin/prediction-history" routerLinkActive="active-link">Prediction History</a>
+    <a mat-button routerLink="/admin/contracts" routerLinkActive="active-link">Contracts</a>
+    <a mat-button *ngIf="auth.isAdmin()" routerLink="/admin/users" routerLinkActive="active-link">Users</a>
+    <a mat-button *ngIf="auth.isAdmin()" routerLink="/admin/history" routerLinkActive="active-link">History</a>
+    <a mat-button routerLink="/admin/profile" routerLinkActive="active-link">Profile</a>
+  </nav>
+
+  <span class="toolbar-spacer"></span>
+
+  <div class="account-chip" *ngIf="auth.isAuthenticated">
+    <span class="avatar">{{ userInitial }}</span>
+    <span class="account-copy">
+      <span class="account-name">{{ auth.username }}</span>
+    </span>
+    <span class="role-badge">{{ roleLabel }}</span>
+  </div>
+
+  <button mat-icon-button class="logout-button" (click)="logout()" matTooltip="Logout">
+    <mat-icon>logout</mat-icon>
+  </button>
+</mat-toolbar>
+
+<mat-drawer-container class="layout-shell">
+  <mat-drawer #Drawer1 opened="true" mode="side" position="start" class="sidebar">
+    <mat-nav-list>
+      <a mat-list-item routerLink="/admin/dashboard" routerLinkActive="active-sidenav">
+        <mat-icon>query_stats</mat-icon>
+        <span>Fraud Check</span>
+      </a>
+      <a mat-list-item routerLink="/admin/prediction-history" routerLinkActive="active-sidenav">
+        <mat-icon>manage_search</mat-icon>
+        <span>Prediction History</span>
+      </a>
+      <a mat-list-item routerLink="/admin/contracts" routerLinkActive="active-sidenav">
+        <mat-icon>table_rows</mat-icon>
+        <span>Contracts</span>
+      </a>
+      <a mat-list-item *ngIf="auth.isAdmin()" routerLink="/admin/users" routerLinkActive="active-sidenav">
+        <mat-icon>group</mat-icon>
+        <span>Users</span>
+      </a>
+      <a mat-list-item *ngIf="auth.isAdmin()" routerLink="/admin/history" routerLinkActive="active-sidenav">
+        <mat-icon>history</mat-icon>
+        <span>History</span>
+      </a>
+    </mat-nav-list>
+  </mat-drawer>
+  <mat-drawer-content>
+    <div class="content-shell">
+      <router-outlet></router-outlet>
+    </div>
+  </mat-drawer-content>
+</mat-drawer-container>

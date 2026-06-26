@@ -1,0 +1,53 @@
+<main class="login-shell">
+  <section class="auth-copy">
+    <div class="brand-mark">
+      <mat-icon>shield</mat-icon>
+    </div>
+    <p class="eyebrow">Console de détection de fraude</p>
+    <h1>Suivi des contrats SRM</h1>
+    <p class="auth-summary">
+      Examinez les prédictions, analysez les historiques de consommation des contrats et gardez les activités à risque visibles.
+    </p>
+  </section>
+
+  <mat-card class="login-form">
+    <form [formGroup]="loginForm" (ngSubmit)="login()">
+      <mat-card-header>
+        <mat-card-title>Bienvenue de retour</mat-card-title>
+        <mat-card-subtitle>Connectez-vous pour continuer</mat-card-subtitle>
+      </mat-card-header>
+      <mat-divider></mat-divider>
+
+      <mat-card-content>
+        <mat-form-field appearance="outline">
+          <mat-label>Nom d'utilisateur</mat-label>
+          <input matInput autocomplete="username" formControlName="username">
+          <mat-error *ngIf="loginForm.get('username')?.hasError('required')">
+            Le nom d'utilisateur est requis
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Mot de passe</mat-label>
+          <input matInput type="password" autocomplete="current-password" formControlName="password">
+          <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+            Le mot de passe est requis
+          </mat-error>
+        </mat-form-field>
+
+        <div class="error-message" *ngIf="errorMessage" aria-live="polite">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <button type="submit" mat-raised-button color="primary" [disabled]="isSubmitting">
+          <mat-spinner *ngIf="isSubmitting" diameter="18"></mat-spinner>
+          <mat-icon *ngIf="!isSubmitting">login</mat-icon>
+          {{ isSubmitting ? 'Signing in' : 'Login' }}
+        </button>
+      </mat-card-actions>
+    </form>
+  </mat-card>
+</main>

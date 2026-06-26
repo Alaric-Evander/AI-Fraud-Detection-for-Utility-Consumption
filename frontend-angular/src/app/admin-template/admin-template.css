@@ -1,0 +1,153 @@
+.custom-toolbar {
+  background: #1e3a34;
+  box-shadow: 0 3px 14px rgba(18, 38, 33, 0.18);
+  color: #ffffff;
+  gap: 10px;
+  min-height: 64px;
+  padding: 0 18px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.toolbar-icon,
+.logout-button {
+  color: #ffffff;
+}
+
+.toolbar-brand {
+  align-items: center;
+  color: #ffffff;
+  display: inline-flex;
+  font-size: 1rem;
+  font-weight: 700;
+  gap: 8px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.toolbar-brand mat-icon {
+  color: #9fd4be;
+}
+
+.top-nav {
+  align-items: center;
+  display: flex;
+  gap: 2px;
+  margin-left: 18px;
+}
+
+.top-nav a {
+  color: #edf7f2;
+}
+
+.top-nav a.active-link {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+.account-chip {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  display: inline-flex;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 10px 6px 6px;
+}
+
+.avatar {
+  align-items: center;
+  background: #d8f0e6;
+  border-radius: 8px;
+  color: #1e3a34;
+  display: inline-flex;
+  font-size: 0.9rem;
+  font-weight: 700;
+  height: 34px;
+  justify-content: center;
+  width: 34px;
+}
+
+.account-copy {
+  display: grid;
+  line-height: 1.15;
+}
+
+.account-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.role-badge {
+  background: rgba(159, 212, 190, 0.18);
+  border: 1px solid rgba(159, 212, 190, 0.32);
+  border-radius: 999px;
+  color: #d8f0e6;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  text-transform: uppercase;
+}
+
+.layout-shell {
+  min-height: calc(100vh - 64px);
+}
+
+.sidebar {
+  background: #ffffff;
+  border-right: 1px solid #dde5e1;
+  width: 232px;
+}
+
+.sidebar a {
+  border-radius: 8px;
+  margin: 4px 10px;
+}
+
+.sidebar mat-icon {
+  color: #42635a;
+  margin-right: 10px;
+}
+
+.sidebar a.active-sidenav {
+  background: #e8f2ee;
+  color: #1e3a34;
+}
+
+mat-drawer-content {
+  background: #f7faf9;
+}
+
+.content-shell {
+  min-height: calc(100vh - 64px);
+}
+
+@media (max-width: 900px) {
+  .top-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .custom-toolbar {
+    padding: 0 10px;
+  }
+
+  .toolbar-brand span,
+  .account-copy {
+    display: none;
+  }
+
+  .account-chip {
+    padding: 5px;
+  }
+}

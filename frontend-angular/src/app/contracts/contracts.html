@@ -1,0 +1,213 @@
+<div class="page-shell">
+  <section class="page-header">
+    <div>
+      <h1>Contracts</h1>
+      <p>Paginated rows from contracts_data</p>
+    </div>
+    <button mat-raised-button type="button" *ngIf="auth.isAdmin()" (click)="openAddForm()">
+      <mat-icon>add</mat-icon>
+      Add
+    </button>
+  </section>
+
+  <mat-card class="filter-card">
+    <form [formGroup]="filterForm" class="filter-grid" (ngSubmit)="applyFilters()">
+      <mat-form-field appearance="outline">
+        <mat-label>Contract prefix</mat-label>
+        <input matInput formControlName="contractPrefix">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Meter type</mat-label>
+        <input matInput formControlName="meterType">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Region</mat-label>
+        <input matInput type="number" formControlName="region">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>From date</mat-label>
+        <input matInput type="date" formControlName="fromDate">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>To date</mat-label>
+        <input matInput type="date" formControlName="toDate">
+      </mat-form-field>
+
+      <div class="filter-actions">
+        <button mat-raised-button type="submit">
+          <mat-icon>search</mat-icon>
+          Search
+        </button>
+        <button mat-button type="button" (click)="resetFilters()">Reset</button>
+      </div>
+    </form>
+  </mat-card>
+
+  <mat-card class="editor-card" *ngIf="showForm && auth.isAdmin()">
+    <mat-card-header>
+      <mat-card-title>{{editingId === undefined ? 'Add Contract Row' : 'Modify Contract Row'}}</mat-card-title>
+    </mat-card-header>
+    <mat-divider></mat-divider>
+    <mat-card-content>
+      <form [formGroup]="contractForm" class="editor-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Contract number</mat-label>
+          <input matInput formControlName="contractNumber">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Subscription category</mat-label>
+          <input matInput formControlName="subscriptionCategory">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Billing category</mat-label>
+          <input matInput formControlName="billingCategory">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Urban type</mat-label>
+          <input matInput formControlName="urbanType">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Creation date</mat-label>
+          <input matInput type="date" formControlName="creationDate">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Meter state</mat-label>
+          <input matInput formControlName="meterState">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Meter type</mat-label>
+          <input matInput formControlName="meterType">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Reading year</mat-label>
+          <input matInput type="number" formControlName="readingYear">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Reading month</mat-label>
+          <input matInput type="number" min="1" max="12" formControlName="readingMonth">
+          <mat-error *ngIf="contractForm.hasError('readingMonthRange') || contractForm.get('readingMonth')?.hasError('min') || contractForm.get('readingMonth')?.hasError('max')">
+            Month must be between 1 and 12
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Reading date</mat-label>
+          <input matInput type="date" formControlName="readingDate">
+          <mat-error *ngIf="contractForm.hasError('readingDateInvalid')">
+            Invalid day for the selected month
+          </mat-error>
+          <mat-error *ngIf="contractForm.hasError('readingMonthMismatch')">
+            Date must match the reading month
+          </mat-error>
+          <mat-error *ngIf="contractForm.hasError('readingYearMismatch')">
+            Date must match the reading year
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Consumption index</mat-label>
+          <input matInput type="number" formControlName="consumptionIndex">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Consumed volume</mat-label>
+          <input matInput type="number" formControlName="consumedVolume">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Region</mat-label>
+          <input matInput type="number" formControlName="region">
+        </mat-form-field>
+      </form>
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-button type="button" (click)="cancelForm()">Cancel</button>
+      <button mat-raised-button type="button" [disabled]="isSaving" (click)="saveContract()">
+        <mat-icon>save</mat-icon>
+        Save
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <div class="error-message" *ngIf="errorMessage">{{errorMessage}}</div>
+
+  <mat-card class="table-card">
+    <div class="loading-line" *ngIf="isLoading">
+      <mat-spinner diameter="28"></mat-spinner>
+    </div>
+
+    <table mat-table [dataSource]="contracts" class="data-table">
+      <ng-container matColumnDef="consumptionId">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let row">{{row.consumptionId}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="contractNumber">
+        <th mat-header-cell *matHeaderCellDef>Contract</th>
+        <td mat-cell *matCellDef="let row">{{row.contractNumber}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="readingDate">
+        <th mat-header-cell *matHeaderCellDef>Reading date</th>
+        <td mat-cell *matCellDef="let row">{{row.readingDate || '-'}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="meterType">
+        <th mat-header-cell *matHeaderCellDef>Meter</th>
+        <td mat-cell *matCellDef="let row">{{row.meterType || '-'}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="consumedVolume">
+        <th mat-header-cell *matHeaderCellDef>Volume</th>
+        <td mat-cell *matCellDef="let row">{{row.consumedVolume ?? '-'}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="consumptionIndex">
+        <th mat-header-cell *matHeaderCellDef>Index</th>
+        <td mat-cell *matCellDef="let row">{{row.consumptionIndex ?? '-'}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="region">
+        <th mat-header-cell *matHeaderCellDef>Region</th>
+        <td mat-cell *matCellDef="let row">{{row.region ?? '-'}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let row" class="action-cell">
+          <button mat-icon-button type="button" matTooltip="Modify row" (click)="openEditForm(row)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button class="danger-icon" type="button" matTooltip="Delete row" (click)="deleteContract(row)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    <div class="empty-state" *ngIf="!isLoading && contracts.length === 0">No contract rows found</div>
+
+    <mat-paginator
+      [length]="totalElements"
+      [pageIndex]="pageIndex"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[10, 25, 50, 100]"
+      (page)="onPage($event)">
+    </mat-paginator>
+  </mat-card>
+</div>

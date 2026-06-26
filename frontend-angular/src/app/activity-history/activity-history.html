@@ -1,0 +1,92 @@
+<div class="page-shell">
+  <section class="page-header">
+    <div>
+      <h1>History</h1>
+      <p>Application action logs</p>
+    </div>
+  </section>
+
+  <mat-card class="filter-card">
+    <form [formGroup]="filterForm" class="filter-grid" (ngSubmit)="applyFilters()">
+      <mat-form-field appearance="outline">
+        <mat-label>User email</mat-label>
+        <input matInput formControlName="userEmail">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Action</mat-label>
+        <select matNativeControl formControlName="action">
+          <option value="">All</option>
+          <option value="LOGIN">LOGIN</option>
+          <option value="CREATE">CREATE</option>
+          <option value="UPDATE">UPDATE</option>
+          <option value="DELETE">DELETE</option>
+          <option value="PREDICT">PREDICT</option>
+        </select>
+      </mat-form-field>
+
+      <div class="filter-actions">
+        <button mat-raised-button type="submit">
+          <mat-icon>search</mat-icon>
+          Search
+        </button>
+        <button mat-button type="button" (click)="resetFilters()">Reset</button>
+      </div>
+    </form>
+  </mat-card>
+
+  <div class="error-message" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <mat-card class="table-card">
+    <div class="loading-line" *ngIf="isLoading">
+      <mat-spinner diameter="28"></mat-spinner>
+    </div>
+
+    <table mat-table [dataSource]="logs" class="data-table">
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>Date</th>
+        <td mat-cell *matCellDef="let row">{{ row.createdAt }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="userEmail">
+        <th mat-header-cell *matHeaderCellDef>User</th>
+        <td mat-cell *matCellDef="let row">{{ row.userEmail || '-' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="action">
+        <th mat-header-cell *matHeaderCellDef>Action</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="action-pill">{{ row.action }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="targetTable">
+        <th mat-header-cell *matHeaderCellDef>Target</th>
+        <td mat-cell *matCellDef="let row">{{ row.targetTable }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="targetId">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let row">{{ row.targetId ?? '-' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="details">
+        <th mat-header-cell *matHeaderCellDef>Details</th>
+        <td mat-cell *matCellDef="let row">{{ row.details || '-' }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    <div class="empty-state" *ngIf="!isLoading && logs.length === 0">No logs found</div>
+
+    <mat-paginator
+      [length]="totalElements"
+      [pageIndex]="pageIndex"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[10, 25, 50, 100]"
+      (page)="onPage($event)">
+    </mat-paginator>
+  </mat-card>
+</div>

@@ -1,0 +1,201 @@
+<div class="dashboard-shell">
+    <section class="status-strip">
+        <div class="status-item">
+            <span>Flask</span>
+            <strong [class.is-ok]="flaskHealth?.status === 'ok'">{{flaskHealth?.status || 'checking'}}</strong>
+        </div>
+        <div class="status-item">
+            <span>Models</span>
+            <strong>{{flaskHealth?.models_loaded || 0}}</strong>
+        </div>
+        <div class="status-item">
+            <span>Threshold</span>
+            <strong>{{flaskHealth?.threshold ?? '-'}}</strong>
+        </div>
+        <div class="threshold-form" *ngIf="auth.isAdmin()">
+            <mat-form-field appearance="outline" class="threshold-input">
+                <mat-label>Threshold</mat-label>
+                <input matInput type="number" min="0" max="1" step="0.01" [formControl]="thresholdControl">
+            </mat-form-field>
+            <button mat-icon-button type="button" matTooltip="Save threshold" [disabled]="isSavingThreshold" (click)="updateThreshold()">
+                <mat-icon>save</mat-icon>
+            </button>
+        </div>
+        <button mat-icon-button type="button" (click)="checkFlaskHealth()" matTooltip="Refresh Flask health">
+            <mat-icon>refresh</mat-icon>
+        </button>
+    </section>
+
+    <mat-card class="tool-card">
+        <mat-card-header>
+            <mat-card-title>Contract Fraud Check</mat-card-title>
+        </mat-card-header>
+        <mat-divider></mat-divider>
+        <mat-card-content>
+            <section class="model-section">
+                <div class="model-header">
+                    <span>Models</span>
+                    <strong>{{activeModelNames().length}} selected</strong>
+                </div>
+                <div class="model-toggles" *ngIf="modelOptions.length > 0; else modelLoading">
+                    <mat-slide-toggle
+                        *ngFor="let model of modelOptions"
+                        [checked]="isModelSelected(model.modelName)"
+                        (change)="toggleModel(model.modelName, $event)">
+                        {{model.modelName}}
+                    </mat-slide-toggle>
+                </div>
+                <ng-template #modelLoading>
+                    <div class="model-empty">{{isLoadingModels ? 'Loading models' : 'No models available'}}</div>
+                </ng-template>
+            </section>
+
+            <form class="contract-form" (ngSubmit)="loadContractHistory()">
+                <mat-form-field appearance="outline" class="contract-input">
+                    <mat-label>Contract number</mat-label>
+                    <input matInput [formControl]="contractControl" autocomplete="off">
+                </mat-form-field>
+                <button mat-icon-button type="submit" matTooltip="Load contract history" [disabled]="isLoadingHistory">
+                    <mat-icon>search</mat-icon>
+                </button>
+                <button mat-raised-button type="button" (click)="runPrediction()" [disabled]="isPredicting || activeModelNames().length === 0">
+                    <mat-icon>model_training</mat-icon>
+                    Predict
+                </button>
+            </form>
+
+            <div class="suggestions" *ngIf="searchResults.length > 0">
+                <button mat-button type="button" *ngFor="let contract of searchResults" (click)="selectContract(contract)">
+                    {{contract}}
+                </button>
+            </div>
+
+            <div class="error-message" *ngIf="errorMessage">{{errorMessage}}</div>
+
+            <div class="prediction-panel" *ngIf="prediction">
+                <div>
+                    <span>Risk</span>
+                    <strong [class.risky]="prediction.risky" [class.safe]="!prediction.risky">
+                        {{prediction.risky ? 'Risky' : 'Normal'}}
+                    </strong>
+                </div>
+                <div>
+                    <span>Probability</span>
+                    <strong>{{probabilityPercent()}}</strong>
+                </div>
+                <div>
+                    <span>Threshold</span>
+                    <strong>{{prediction.threshold ?? '-'}}</strong>
+                </div>
+            </div>
+
+            <div class="loading-line" *ngIf="isPredictingSubject | async">
+                <mat-spinner diameter="28"></mat-spinner>
+            </div>
+
+            <table mat-table [dataSource]="history" class="history-table" *ngIf="history.length > 0">
+                <ng-container matColumnDef="readingDate">
+                    <th mat-header-cell *matHeaderCellDef>Date</th>
+                    <td mat-cell *matCellDef="let row">{{row.readingDate}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="meterType">
+                    <th mat-header-cell *matHeaderCellDef>Meter</th>
+                    <td mat-cell *matCellDef="let row">{{row.meterType || '-'}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="consumedVolume">
+                    <th mat-header-cell *matHeaderCellDef>Volume</th>
+                    <td mat-cell *matCellDef="let row">{{row.consumedVolume}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="consumptionIndex">
+                    <th mat-header-cell *matHeaderCellDef>Index</th>
+                    <td mat-cell *matCellDef="let row">{{row.consumptionIndex || '-'}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="region">
+                    <th mat-header-cell *matHeaderCellDef>Region</th>
+                    <td mat-cell *matCellDef="let row">{{row.region || '-'}}</td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            </table>
+        </mat-card-content>
+    </mat-card>
+
+    <div class="agent-scrim" *ngIf="agentPanelOpen" (click)="closeAgentPanel()"></div>
+
+    <section class="agent-panel" [class.is-open]="agentPanelOpen" aria-label="Assistant réclamations SRM-FM">
+        <header class="agent-header">
+            <div class="agent-avatar">
+                <mat-icon>support_agent</mat-icon>
+            </div>
+            <div>
+                <h2>Assistant réclamations SRM-FM</h2>
+                <span>Provider: BOUSMARA Yassine</span>
+            </div>
+            <button mat-icon-button type="button" matTooltip="Fermer" (click)="closeAgentPanel()">
+                <mat-icon>close</mat-icon>
+            </button>
+        </header>
+
+        <div class="agent-quick-actions" *ngIf="agentMessages.length === 1">
+            <button type="button" *ngFor="let prompt of agentQuickPrompts" (click)="sendQuickAgentMessage(prompt)">
+                {{prompt}}
+            </button>
+        </div>
+
+        <div class="agent-messages">
+            <article
+                class="agent-message"
+                *ngFor="let message of agentMessages"
+                [class.is-user]="message.role === 'user'"
+                [class.is-error]="message.isError">
+                <div class="agent-message-icon" *ngIf="message.role === 'assistant'">
+                    <mat-icon>{{message.isError ? 'error_outline' : 'smart_toy'}}</mat-icon>
+                </div>
+                <div class="agent-bubble">
+                    <div class="agent-markdown" [innerHTML]="renderAgentMarkdown(message.content)"></div>
+                    <div class="agent-tools" *ngIf="message.tools?.length">
+                        <span *ngFor="let tool of message.tools">{{tool}}</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="agent-message" *ngIf="isAgentLoadingSubject | async">
+                <div class="agent-message-icon">
+                    <mat-icon>smart_toy</mat-icon>
+                </div>
+                <div class="agent-bubble agent-typing">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </article>
+        </div>
+
+        <footer class="agent-composer">
+            <mat-form-field appearance="outline" class="agent-input">
+                <mat-label>Écrire à l'agent</mat-label>
+                <textarea matInput rows="2" [formControl]="agentPromptControl"></textarea>
+            </mat-form-field>
+            <button mat-icon-button type="button" matTooltip="Envoyer" [disabled]="isAgentLoadingSubject | async" (click)="sendAgentMessage()">
+                <mat-icon>send</mat-icon>
+            </button>
+        </footer>
+    </section>
+
+    <button
+        class="agent-launcher"
+        type="button"
+        matTooltip="Assistant réclamations SRM-FM"
+        [class.is-open]="agentPanelOpen"
+        [attr.aria-expanded]="agentPanelOpen"
+        (click)="toggleAgentPanel()">
+        <mat-icon>{{agentPanelOpen ? 'expand_more' : 'support_agent'}}</mat-icon>
+        <span>Assistant SRM-FM</span>
+        <i *ngIf="isAgentLoadingSubject | async"></i>
+    </button>
+</div>

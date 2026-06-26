@@ -1,0 +1,108 @@
+<div class="page-shell">
+  <section class="page-header">
+    <div>
+      <h1>Prediction History</h1>
+      <p>Saved rows from fraud_predictions</p>
+    </div>
+  </section>
+
+  <mat-card class="filter-card">
+    <form [formGroup]="filterForm" class="filter-grid" (ngSubmit)="applyFilters()">
+      <mat-form-field appearance="outline">
+        <mat-label>Contract prefix</mat-label>
+        <input matInput formControlName="contractPrefix">
+      </mat-form-field>
+
+      <label class="native-field">
+        <span>Risk</span>
+        <select formControlName="risky">
+          <option value="">All</option>
+          <option value="true">Risky</option>
+          <option value="false">Normal</option>
+        </select>
+      </label>
+
+      <mat-form-field appearance="outline">
+        <mat-label>From date</mat-label>
+        <input matInput type="date" formControlName="fromDate">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>To date</mat-label>
+        <input matInput type="date" formControlName="toDate">
+      </mat-form-field>
+
+      <div class="filter-actions">
+        <button mat-raised-button type="submit">
+          <mat-icon>search</mat-icon>
+          Search
+        </button>
+        <button mat-button type="button" (click)="resetFilters()">Reset</button>
+      </div>
+    </form>
+  </mat-card>
+
+  <div class="error-message" *ngIf="errorMessage">{{errorMessage}}</div>
+
+  <mat-card class="table-card">
+    <div class="loading-line" *ngIf="isLoading">
+      <mat-spinner diameter="28"></mat-spinner>
+    </div>
+
+    <table mat-table [dataSource]="predictions" class="data-table">
+      <ng-container matColumnDef="predictedAt">
+        <th mat-header-cell *matHeaderCellDef>Date</th>
+        <td mat-cell *matCellDef="let row">{{row.predictedAt || '-'}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="contractNumber">
+        <th mat-header-cell *matHeaderCellDef>Contract</th>
+        <td mat-cell *matCellDef="let row">{{row.contractNumber}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="probability">
+        <th mat-header-cell *matHeaderCellDef>Probability</th>
+        <td mat-cell *matCellDef="let row">{{probabilityPercent(row.fraudProbability)}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="risky">
+        <th mat-header-cell *matHeaderCellDef>Risk</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="risk-pill" [class.risky]="row.risky">{{row.risky ? 'Risky' : 'Normal'}}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="threshold">
+        <th mat-header-cell *matHeaderCellDef>Threshold</th>
+        <td mat-cell *matCellDef="let row">{{thresholdLabel(row.threshold)}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="modelUsed">
+        <th mat-header-cell *matHeaderCellDef>Models</th>
+        <td mat-cell *matCellDef="let row">{{row.modelUsed || '-'}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let row">
+          <button mat-icon-button class="danger-icon" type="button" matTooltip="Delete prediction" (click)="deletePrediction(row)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    <div class="empty-state" *ngIf="!isLoading && predictions.length === 0">No predictions found</div>
+
+    <mat-paginator
+      [length]="totalElements"
+      [pageIndex]="pageIndex"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[10, 25, 50, 100]"
+      (page)="onPage($event)">
+    </mat-paginator>
+  </mat-card>
+</div>

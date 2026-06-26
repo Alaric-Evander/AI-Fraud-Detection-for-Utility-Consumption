@@ -1,0 +1,77 @@
+<div class="container">
+    <mat-card [formGroup]="paymentFormGroup" class="newpayment-form">
+        <mat-card-header>
+            <mat-card-title>
+                New Payment
+            </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+            <mat-form-field appearance="outline">
+                <mat-label>Payment Date</mat-label>
+                <input matInput [matDatepicker]="picker" formControlName="date">
+                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Amount</mat-label>
+                <input matInput formControlName="amount">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Type</mat-label>
+                <mat-select formControlName="type">
+                    @for (t of paymentTypes; track t){
+                    <mat-option [value]="t">{{t}}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Student Code</mat-label>
+                <input matInput readonly formControlName="studentCode">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>File</mat-label>
+                <button type="button" mat-icon-button matPrefix (click)="f_input.click()">
+                    <mat-icon>attach_file</mat-icon>
+                </button>
+                <input matInput readonly formControlName="fileName">
+                <input type="file" hidden #f_input (change)="selectFile($event)" accept="application/pdf">
+            </mat-form-field>
+
+        </mat-card-content>
+        <mat-card-actions>
+            <button (click)="savePayment()" mat-raised-button>Save payment</button>
+            @if (showProgress) {
+                <mat-spinner></mat-spinner>
+            }
+            
+        </mat-card-actions>
+    </mat-card>
+    <mat-card>
+        <mat-card-header>
+            <mat-card-title>
+                Payment file
+            </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+            <pdf-viewer
+            [src]="pdfFileUrl"
+            [original-size]="true"
+            [render-text]="true"
+            [rotation]="0"
+            [show-all]="true"
+            [fit-to-page]="true"
+            [zoom]="1"
+            [zoom-scale]="'page-width'"
+            [external-link-target]="'blank'"
+            [autoresize]="true"
+            [show-borders]="false"
+            class="pdf-viewer"
+            (after-load-complete)="afterLoadComplete($event)"
+            ></pdf-viewer>
+        </mat-card-content>
+    </mat-card>
+</div>

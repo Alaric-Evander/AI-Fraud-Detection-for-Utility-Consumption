@@ -1,0 +1,23 @@
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/app",
+    "rootDir": "./src",
+    "types": []
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": [
+    "src/**/*.spec.ts",
+    "src/app/home/**/*.ts",
+    "src/app/load-students/**/*.ts",
+    "src/app/load-payments/**/*.ts",
+    "src/app/student/**/*.ts",
+    "src/app/student-details/**/*.ts",
+    "src/app/payments/**/*.ts",
+    "src/app/new-payment/**/*.ts",
+    "src/app/services/students.ts",
+    "src/app/model/students.model.ts"
+  ]
+}
